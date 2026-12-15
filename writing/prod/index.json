@@ -35,6 +35,23 @@
       "markdown": "music-generation-model.md"
     },
     {
+      "slug": "piano-ncm",
+      "title": "Bar-Aligned Next-Concept Modeling for Controllable Piano Generation",
+      "year": 2026,
+      "authors": [
+        "Karandeep Shoker"
+      ],
+      "tags": [
+        "next-concept-modeling",
+        "vector-quantization",
+        "generative-models",
+        "music"
+      ],
+      "url": "",
+      "excerpt": "A coarse-to-fine Next-Concept Model for symbolic piano: a 12-level bar-aligned codec, a generator that plans bar lengths first and predicts each level in parallel, and grammar-exact decoding, with per-bar control verified by sensitivity, controllability, and diagnostic measures.",
+      "markdown": "piano-ncm.md"
+    },
+    {
       "slug": "quantum-money",
       "title": "Exploration of Quantum Money",
       "year": 2025,
