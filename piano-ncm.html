@@ -367,6 +367,13 @@
         html {
             scroll-behavior: smooth;
         }
+            /* Wide display equations scroll sideways instead of running off narrow screens. */
+        mjx-container[display="true"] {
+            display: block;
+            max-width: 100%;
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
     </style>
 </head>
 <body>

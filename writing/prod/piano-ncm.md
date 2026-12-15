@@ -129,7 +129,11 @@ No span crosses a bar line, and spans depend only on the bar lengths. This is wh
 A bidirectional Transformer encoder (4 blocks, width 512) maps tokens to vectors $z$. Starting from the residual $r^{(0)} = z$, each level pools the residual over its spans, snaps each pooled vector to the nearest of 1,024 codes, spreads the code back over its span, and passes on what remains:
 
 $$
-u_k = \mathrm{Pool}_k(r^{(k-1)}), \qquad c_k = \arg\min_j \lVert u_k - e_{k,j} \rVert, \qquad \hat z^{(k)} = \hat z^{(k-1)} + \mathrm{Spread}_k(e_k(c_k)), \qquad r^{(k)} = z - \hat z^{(k)}
+u_k = \mathrm{Pool}_k(r^{(k-1)}), \qquad c_k = \arg\min_j \lVert u_k - e_{k,j} \rVert
+$$
+
+$$
+\hat z^{(k)} = \hat z^{(k-1)} + \mathrm{Spread}_k(e_k(c_k)), \qquad r^{(k)} = z - \hat z^{(k)}
 $$
 
 A Transformer decoder (8 blocks) reads only $\hat z$, never the tokens, and predicts every token in one pass. Pooling and spreading are learned per level but start exactly as a mean and a copy. Codebooks are updated by moving averages with dead-code restarts. Nested dropout trains the decoder from a random prefix of levels, so coarse levels must carry as much of the music as they can on their own.
@@ -147,7 +151,11 @@ The locked codec then trained to convergence on `full` (16,000 steps, 524M token
 The generator is a single bidirectional Transformer (8 blocks, width 512, 36.4M parameters) applied to 13 blocks in turn. Block 0 is the bar-length plan: 16 positions, one per bar, each predicting how many tokens its bar holds. Block $k$, for $k = 1$ to 12, predicts all codes of level $k$ at once. Each block sees a prompt and its own inputs, never another block, following NCM's block-diagonal attention:
 
 $$
-\text{input}_k = W_{\text{in}}\, \mathrm{Pool}_k\big(\tilde z^{(k-1)}\big) + e_k, \qquad \tilde z^{(k-1)} = \sum_{j<k} \mathrm{Spread}_j\big(e_j(c_j)\big)
+\text{input}_k = W_{\text{in}}\, \mathrm{Pool}_k\big(\tilde z^{(k-1)}\big) + e_k
+$$
+
+$$
+\tilde z^{(k-1)} = \sum_{j<k} \mathrm{Spread}_j\big(e_j(c_j)\big)
 $$
 
 where $\tilde z^{(k-1)}$ is the codec's own reconstruction from the codes of the earlier levels, resized to level $k$'s spans by the codec's frozen pooling. Positions use rotary embeddings at each span's centre in token coordinates, so a code and its finer children line up across levels.
